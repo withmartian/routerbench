@@ -217,5 +217,6 @@ class EmbeddingCache:
     def _compute_sentence_transformers_embedding(
         prompts: list[str], embedding_model: str
     ) -> list[float]:
+        print(embedding_model,"embedding_model")
         model = sentence_transformers.SentenceTransformer(embedding_model)
         return model.encode(prompts).tolist()

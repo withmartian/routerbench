@@ -24,6 +24,7 @@ class SVMRouter(AbstractRouter):
         **kwargs,
     ) -> None:
         self.models_to_route = models_to_route
+        print(train_file,"train_file")
         if isinstance(train_file, str):
             self.train_data = pd.read_pickle(train_file)
         else:
@@ -36,6 +37,7 @@ class SVMRouter(AbstractRouter):
         embeddings_to_fit = self.cache.batch_get_embedding(
             tuple(self.train_data.prompt.values.tolist()), embedding_model
         )
+        print(embeddings_to_fit,"embeddings_to_fit")
         # Fit multiple MLPs, one for each model
         self.svrs = {}
         for model in tqdm.tqdm(models_to_route):
@@ -43,6 +45,7 @@ class SVMRouter(AbstractRouter):
             non_nan_idxs = self.train_data[model].notna()
             input_embeddings = np.vstack(embeddings_to_fit)[non_nan_idxs]
             performance_values = self.train_data[model].values[non_nan_idxs]
+            print(input_embeddings,"input_embeddings_svm",performance_values,"performance_values")
             self.svrs[model].fit(
                 input_embeddings,
                 performance_values,  # Performance value, should only take ones that are not NaN, same with the embeddings
@@ -90,6 +93,7 @@ class SVMRouter(AbstractRouter):
         model_scores = {}
         for model in self.svrs:
             model_scores[model] = self.svrs[model].predict(input_embedding)
+        print(model_scores,"model_scores")
         return model_scores
 
     def return_optimal_model(self, input_embedding) -> dict:

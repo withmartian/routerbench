@@ -53,9 +53,11 @@ def run_modal_results(model_params, dataset_df, willingness_to_pay):
     pay_results[pay_router_name] = []
     # Get all available eval names in the dataset
     eval_names = dataset_df.eval_name.unique().tolist()
+    print(eval_names)
     results_df = model_router.return_eval_routing.remote(
         eval_names, willingness_to_pay=willingness_to_pay
     )
+    results_df.to_csv('results.csv', index=False)
     # Rename router to router model name
     results_df.rename(columns={"router": pay_router_name}, inplace=True)
     # Check all the sample_ids are in the results_df, with no missing or extra
@@ -524,6 +526,7 @@ if __name__ == "__main__":
             else model_routers_and_names,
             use_local=args.local,
         )
+        result_df.to_csv('results.csv', index=False)
         output_filenames.append(
             save_results(
                 result_df,
